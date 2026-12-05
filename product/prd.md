@@ -65,15 +65,18 @@ Rumusan G3 sendiri belum diubah lewat ADR; lihat [bagian 14](#14-pertanyaan-terb
 | --- | --- | --- |
 | Beranda | Kategori, edukasi singkat, statistik dampak, ajakan melapor | Landing · DS v1 |
 | Explore | Pencarian, filter, daftar lokasi | Explore · DS v1 |
-| Peta | Marker per status, legenda, tampilan daftar | Map · DS v1 |
+| Peta | Marker per status dan kategori, batas kota, legenda, tampilan daftar, kandidat "Belum ada data", peta tematik | Map · DS v1; tambahan sesudahnya tanpa frame Figma |
 | Detail lokasi | Status, fasilitas, ringkasan "X dari Y", foto, peta mini | Detail · DS v1 |
-| Akun | Daftar, masuk, keluar, profil, hapus akun | Masuk, Kode Masuk, Lengkapi Akun, Akun Saya, Hapus Akun (desktop dan mobile) |
+| Akun | Daftar, masuk, keluar, profil, hapus akun, dasbor menurut peran *(usulan)* | Masuk, Kode Masuk, Lengkapi Akun, Akun Saya, Hapus Akun (desktop dan mobile) |
 | Laporkan tempat | Formulir tiga langkah, edit lokasi, laporkan kekurangan | Laporkan · Langkah 1–3 · DS v1, Laporan Berhasil · DS v1 |
-| Panel verifikator | Antrean, pemeriksaan, terbit atau tolak | Belum ada |
-| Notifikasi | Email status laporan | Belum ada |
-| Halaman statis | Tentang, Kebijakan Privasi, Syarat Layanan | Belum ada |
+| Panel verifikator | Antrean, pemeriksaan, terbit, klarifikasi, atau tolak, cek ulang, Tim verifikator | Tanpa frame Figma; dibangun langsung di web ([ADR-0035](../decisions/0035-peran-dan-panel-verifikator-di-web-yang-sama.md)) |
+| Kelola tempat | Daftar tempat, tambah, ubah, turunkan, terbit langsung oleh admin | Tanpa frame Figma ([ADR-0051](../decisions/0051-kelola-tempat-oleh-admin-dan-terbit-langsung.md)) |
+| Notifikasi | Email status laporan | Tanpa frame Figma ([ADR-0039](../decisions/0039-email-status-laporan.md)) |
+| Halaman statis | Tentang, Kebijakan Privasi, Syarat Layanan | Tanpa frame Figma; dibangun langsung di web |
+| Edukasi | Halaman Aksesibilitas, tayang sebagai draf | Tanpa frame Figma ([ADR-0041](../decisions/0041-halaman-edukasi-sebagai-draf-sampai-ditinjau-komunitas.md)) |
+| Agen AI | Obrolan untuk semua pengunjung, kartu rute, alat kontributor | Tanpa frame Figma ([ADR-0054](../decisions/0054-agen-ai-satu-pintu.md)) |
 
-Semua layar dirancang mulai dari lebar 360 px ([ADR-0012](../decisions/0012-web-mobile-first-pwa.md)). Kedelapan layar dan layar akun sudah punya versi mobile; panel verifikator belum didesain ([Referensi Figma](referensi-figma.md#frame-mobile)).
+Semua layar dirancang mulai dari lebar 360 px ([ADR-0012](../decisions/0012-web-mobile-first-pwa.md)). Kedelapan layar dan layar akun sudah punya versi mobile di Figma ([Referensi Figma](referensi-figma.md#frame-mobile)). Area yang ditandai tanpa frame Figma dibangun langsung di akses-bogor-web dengan design system datar. Figma tertinggal dari kode sampai variable dan frame-nya diperbarui ([ADR-0027](../decisions/0027-design-system-datar-dan-ilustrasi-3d.md)).
 
 ## 6. Kebutuhan Fungsional
 
@@ -161,7 +164,7 @@ Prioritas di bagian ini *(usulan)*; ADR-nya tidak menetapkan prioritas.
 | FR-40 | Email dikirim saat laporan diterbitkan atau ditolak (beserta alasan). | Must |
 | FR-41 | Email dikirim saat verifikator meminta klarifikasi. | Should |
 | FR-50 | Halaman Tentang, Kebijakan Privasi, dan Syarat Layanan tersedia sebelum peluncuran. | Must |
-| FR-51 | Halaman edukasi Aksesibilitas, Disabilitas, dan Tips, tayang sebagai draf sampai ditinjau komunitas penyandang disabilitas ([ADR-0041](../decisions/0041-halaman-edukasi-sebagai-draf-sampai-ditinjau-komunitas.md)). | Could |
+| FR-51 | Halaman edukasi Aksesibilitas, tayang sebagai draf sampai ditinjau komunitas penyandang disabilitas ([ADR-0041](../decisions/0041-halaman-edukasi-sebagai-draf-sampai-ditinjau-komunitas.md)). Halaman Disabilitas dan Tips sempat tayang, lalu sejak 2026-11-24 dihapus dan dialihkan ke Aksesibilitas (dicatat di [ADR-0042](../decisions/0042-agen-rute-jalan-kaki-dan-informasi-aksesibilitas.md); ADR-0041 sendiri belum diperbarui). | Could |
 
 ### Agen AI dan rute ([ADR-0042](../decisions/0042-agen-rute-jalan-kaki-dan-informasi-aksesibilitas.md), [ADR-0050](../decisions/0050-asisten-rute-publik.md), [ADR-0054](../decisions/0054-agen-ai-satu-pintu.md), [ADR-0055](../decisions/0055-rute-pejalan-kaki-aksesibel-dengan-valhalla.md))
 
@@ -268,10 +271,12 @@ Target *(usulan)* tiga bulan setelah beta dibuka:
 
 Jadwal ada di rencana proyek terpisah; dokumen ini hanya mengatur urutan.
 
-1. **Persiapan**: buat desain mobile untuk delapan layar serta layar akun dan panel verifikator; rekrut dan latih verifikator mitra; kumpulkan data awal lewat survei lapangan.
+1. **Persiapan**: desain mobile untuk delapan layar dan layar akun (sudah ada); panel verifikator dibangun langsung di web tanpa frame Figma; rekrut dan latih verifikator mitra; kumpulkan data awal lewat survei lapangan, kandidat OpenStreetMap, dan verifikasi dari Street View.
 2. **Alpha internal**: semua kebutuhan Must untuk penemuan, akun, pelaporan, dan verifikasi; diuji oleh tim.
 3. **Beta terbuka di Kota Bogor**: notifikasi dan kebutuhan Should; uji kegunaan bersama komunitas difabel.
 4. **Setelah MVP**: kebutuhan Could dan evaluasi perluasan wilayah lewat ADR baru.
+
+Urutan di atas tidak lagi sama dengan yang berjalan. Beberapa kebutuhan Could, yaitu Agen AI, rute dari data OpenStreetMap, dan peta tematik, sudah dibangun sebelum beta dibuka, di balik saklar. Tahapan ini belum disusun ulang; lihat [bagian 14](#14-pertanyaan-terbuka).
 
 ## 12. Risiko dan Mitigasi
 
