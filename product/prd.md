@@ -113,6 +113,8 @@ Prioritas di bagian ini *(usulan)*; ADR-nya tidak menetapkan prioritas.
 | FR-12 | Profil minimal: nama tampilan dan email. | Must |
 | FR-13 | Pengguna bisa menghapus akun beserta data pribadinya. Laporan yang belum terbit ikut dihapus; data lokasi dan foto yang sudah terbit tetap tayang tanpa nama pelapor ([ADR-0024](../decisions/0024-data-setelah-akun-dihapus.md)). | Must |
 | FR-14 | Halaman "Laporan saya" menampilkan status setiap laporan: menunggu verifikasi, diterbitkan, atau ditolak beserta alasannya. | Should |
+| FR-15 | *(usulan)* Halaman yang butuh akun berada dalam satu dasbor dengan menu menurut peran: Ringkasan (`/akun`) yang menunjukkan apa yang menunggu pemilik akun, Laporan saya, meja verifikasi untuk verifikator dan admin, Tim verifikator dan Kelola tempat untuk admin, dan Pengaturan akun. URL lama tetap, semua halaman dasbor diberi `noindex`, dan peran tetap diperiksa di server ([ADR-0046](../decisions/0046-dasbor-akun-di-route-group-dengan-ringkasan-per-peran.md), masih Proposed; menu Kelola tempat dari [ADR-0051](../decisions/0051-kelola-tempat-oleh-admin-dan-terbit-langsung.md)). | Should *(usulan)* |
+| FR-16 | Pemilik akun bisa meminta lewat email kontak: salinan lengkap datanya dalam berkas JSON, penggantian email atau perbaikan data lain, penahanan laporannya yang belum diputuskan, penghentian email status laporan, dan penghapusan akun. Permintaan hanya dijalankan bila dikirim dari email akun itu, dicatat, dan dijawab serta dijalankan admin paling lambat 3 × 24 jam ([Kebijakan Privasi](kebijakan-privasi.md) bagian "Hak Anda", [runbook permintaan hak subjek data](../operations/permintaan-subjek-data.md); belum ada ADR). | Must *(usulan)* |
 
 ### Pelaporan ([ADR-0006](../decisions/0006-laporan-warga-diverifikasi-sebelum-tayang.md))
 
@@ -184,7 +186,7 @@ Semua kebutuhan di bagian ini berada di balik saklar di API (`ROUTE_ASSISTANT_EN
 | Pengujian aksesibilitas | Uji dengan TalkBack dan VoiceOver, plus uji kegunaan bersama pengguna difabel sebelum beta. Uji kegunaan mencatat keberhasilan tugas, SEQ setelah tiap tugas, dan SUS di akhir sesi (target di [bagian 10](#10-metrik-keberhasilan)). Kuesioner SEQ dan SUS bisa diisi semua peserta: versi Bahasa Indonesia yang terbaca pembaca layar atau dibacakan fasilitator untuk peserta netra, serta teks tertulis atau juru bahasa isyarat untuk peserta Tuli. |
 | Mobile dan performa | Dirancang mulai 360 px. *(usulan)* Largest Contentful Paint ≤ 2,5 detik di jaringan 4G pada ponsel kelas menengah; gambar dikompres dan dimuat bertahap. Hero menampilkan poster diam lebih dulu; three.js baru dimuat setelah Beranda tampil, dan tidak dimuat sama sekali bila gerak dikurangi atau WebGL tidak tersedia ([ADR-0028](../decisions/0028-adegan-3d-three-js-untuk-hero-dan-rute.md)). |
 | PWA | Bisa dipasang ke layar utama. Halaman yang pernah dibuka tetap tampil saat offline (Could). |
-| Privasi dan keamanan | Sesuai UU No. 27 Tahun 2022: data pribadi minimal, HTTPS, metadata lokasi (EXIF) dihapus dari foto, dan akun bisa dihapus. |
+| Privasi dan keamanan | Sesuai UU No. 27 Tahun 2022: data pribadi minimal, HTTPS, metadata lokasi (EXIF) dihapus dari foto, akun bisa dihapus, dan permintaan hak subjek data dijawab paling lambat 3 × 24 jam (FR-16). Penyedia yang memproses data pribadi disebut di [Kebijakan Privasi](kebijakan-privasi.md), dan setiap perubahan penyedia atau fitur yang memproses data pribadi menaikkan versinya dan meminta persetujuan ulang. Posisi pengguna untuk rute tidak disimpan dan tidak dikirim ke model. Kegiatan pemrosesan dicatat di [catatan kegiatan pemrosesan](catatan-kegiatan-pemrosesan.md), risikonya dinilai di [penilaian dampak](penilaian-dampak-pdp.md), dan kegagalan pelindungan data ditangani menurut [runbook kegagalan pelindungan data](../operations/kegagalan-pelindungan-data.md). Cadangan database dienkripsi sebelum disalin ke R2 dan dihapus setelah 30 hari ([runbook cadangan](../operations/cadangan-database.md), [ADR-0059](../decisions/0059-produksi-pindah-ke-server-tim-di-karawang.md)). |
 | Bahasa | Bahasa Indonesia sederhana, string di berkas pesan agar siap i18n, `lang="id"` ([ADR-0020](../decisions/0020-antarmuka-bahasa-indonesia-siap-i18n.md)). |
 | Browser | Chrome Android dan Safari iOS dua versi terakhir; Chrome, Firefox, Safari, dan Edge versi terbaru di desktop. |
 | Peta | Mapbox GL JS dan pencarian Mapbox dengan token berumur pendek dari Fastify; logo Mapbox dan "© Mapbox © OpenStreetMap" selalu terlihat; perangkat tanpa WebGL diarahkan ke Explore ([ADR-0016](../decisions/0016-peta-dan-pencarian-mapbox.md)). |
@@ -236,11 +238,12 @@ Semua kebutuhan di bagian ini berada di balik saklar di API (`ROUTE_ASSISTANT_EN
 
 | Entitas | Atribut utama |
 | --- | --- |
-| Pengguna | id, nama tampilan, email, peran (pengguna, verifikator, admin), waktu dan versi persetujuan Kebijakan Privasi |
+| Pengguna | id, nama tampilan, email, peran (pengguna, verifikator, admin), waktu dan versi persetujuan Kebijakan Privasi, waktu email status laporan dimatikan atas permintaan |
 | Lokasi | id, nama, kategori, kecamatan, kota, koordinat, patokan, status dan ringkasan fasilitas (dihitung), deskripsi, tanggal verifikasi terakhir, sumber verifikasi (laporan atau Street View) dengan bulan gambar Street View, waktu dan akun terbit langsung admin, keadaan tayang (tayang atau diturunkan) |
 | Fasilitas lokasi | lokasi, jenis fasilitas, ketersediaan (Tersedia, Tidak tersedia, Tidak perlu, Belum diketahui), alasan, catatan |
-| Laporan | id, pelapor (kosong bila akunnya dihapus), jenis (baru, perubahan, kekurangan), lokasi terkait, isian, status (menunggu, klarifikasi, diterbitkan, ditolak), alasan, waktu |
+| Laporan | id, pelapor (kosong bila akunnya dihapus), jenis (baru, perubahan, kekurangan), lokasi terkait, isian, status (menunggu, klarifikasi, diterbitkan, ditolak), alasan, waktu, waktu dan alasan ditahan atas permintaan pelapor |
 | Foto | id, laporan, lokasi, berkas, tag objek, teks alternatif, status moderasi, sumber (mis. Street View) |
+| Permintaan subjek data | id, jenis (salinan, perbaikan, pembatasan, penghapusan, keberatan, pertanyaan), akun, waktu diterima, admin yang menangani, waktu selesai, hasil (selesai atau ditolak), catatan |
 | Kandidat OpenStreetMap | id OpenStreetMap, nama, kategori, kecamatan, koordinat, tag `wheelchair`, salinan petunjuk pihak ketiga dengan sumber dan tanggalnya, tanda disembunyikan |
 | Data disabilitas kecamatan | kecamatan, jenis, tahun, jumlah terdaftar di Dinas Sosial |
 | Log audit | entitas, pengubah (akun atau skrip), waktu, perubahan, alasan |
