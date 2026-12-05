@@ -12,10 +12,10 @@ Referensi desain: [Figma: AksesBogor](https://www.figma.com/design/aTaMQUxVF2P1z
 
 | Repo | Isi |
 | --- | --- |
-| [akses-bogor-web](https://github.com/al-dioooo/akses-bogor-web) | Aplikasi web Next.js di Vercel, mobile-first dan bisa dipasang sebagai PWA |
-| [akses-bogor-api](https://github.com/al-dioooo/akses-bogor-api) | API Fastify dengan PostgreSQL + PostGIS, di Evergarden (VM OCI region Batam) lewat Cloudflare Tunnel |
+| [akses-bogor-web](https://github.com/al-dioooo/akses-bogor-web) | Aplikasi web Next.js, mobile-first dan bisa dipasang sebagai PWA, di-host sendiri di server tim di Karawang lewat Cloudflare Tunnel |
+| [akses-bogor-api](https://github.com/al-dioooo/akses-bogor-api) | API Fastify dengan PostgreSQL + PostGIS, di server tim yang sama di Karawang lewat Cloudflare Tunnel |
 
-Keduanya mengikuti [guideline tim](guidelines/), [ADR-0013](decisions/0013-tech-stack-nextjs-fastify.md), [ADR-0025](decisions/0025-api-dan-postgresql-di-vps-sendiri.md), dan [ADR-0026](decisions/0026-api-dan-postgresql-di-evergarden-oci.md).
+Keduanya mengikuti [guideline tim](guidelines/), [ADR-0013](decisions/0013-tech-stack-nextjs-fastify.md), [ADR-0025](decisions/0025-api-dan-postgresql-di-vps-sendiri.md), [ADR-0048](decisions/0048-web-di-host-sendiri-di-evergarden-oci.md), dan [ADR-0059](decisions/0059-produksi-pindah-ke-server-tim-di-karawang.md).
 
 ## Struktur Repositori
 
