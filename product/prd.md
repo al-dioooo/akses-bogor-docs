@@ -12,7 +12,7 @@ Bagian yang ditandai *(usulan)* belum menjadi keputusan dan perlu disepakati lew
 
 ## 1. Ringkasan
 
-AksesBogor adalah web mobile-first yang membantu difabel dan pendampingnya mengetahui aksesibilitas fasilitas publik di Kota Bogor sebelum berangkat. Data lokasi berasal dari laporan warga yang sudah login, lalu diverifikasi tim sebelum tayang. MVP mencakup empat kategori tempat (Kampus, Masjid, Halte, Rumah Sakit) dan empat fasilitas (Ramp, Toilet Difabel, Guiding Block, Lift), dibangun dengan design system datar berpalet "Ungu Inklusi" dan ilustrasi adegan 3D ([ADR-0027](../decisions/0027-design-system-datar-dan-ilustrasi-3d.md), [ADR-0028](../decisions/0028-adegan-3d-three-js-untuk-hero-dan-rute.md)).
+AksesBogor adalah web mobile-first yang membantu difabel dan pendampingnya mengetahui aksesibilitas fasilitas publik di Kota Bogor sebelum berangkat. Data lokasi berasal dari laporan warga yang sudah login, lalu diverifikasi tim sebelum tayang. Admin juga bisa menerbitkan tempat langsung dengan label publik tersendiri ([ADR-0051](../decisions/0051-kelola-tempat-oleh-admin-dan-terbit-langsung.md)), dan tim memverifikasi tempat dari bukti gambar Street View ([ADR-0057](../decisions/0057-verifikasi-dengan-bukti-street-view.md), [ADR-0058](../decisions/0058-tempat-street-view-tampil-sebagai-terverifikasi-tim.md)). MVP mencakup empat kategori tempat (Kampus, Masjid, Halte, Rumah Sakit) dan empat fasilitas (Ramp, Toilet Difabel, Guiding Block, Lift), dibangun dengan design system datar berpalet "Ungu Inklusi" dan ilustrasi adegan 3D ([ADR-0027](../decisions/0027-design-system-datar-dan-ilustrasi-3d.md), [ADR-0028](../decisions/0028-adegan-3d-three-js-untuk-hero-dan-rute.md)).
 
 ## 2. Masalah
 
@@ -30,6 +30,14 @@ AksesBogor adalah web mobile-first yang membantu difabel dan pendampingnya menge
 | G2 | Warga bisa melaporkan tempat dari ponsel, langsung di lokasi, dalam waktu kurang dari tiga menit. |
 | G3 | Semua data yang tayang sudah diverifikasi tim, dan pengguna bisa melihat kapan terakhir diverifikasi. |
 | G4 | Produk sendiri memenuhi WCAG 2.2 level AA ([ADR-0021](../decisions/0021-wcag-22-aa-dan-pengujian-berlapis.md)). |
+
+**Keadaan G3 saat ini.** Sejak [ADR-0051](../decisions/0051-kelola-tempat-oleh-admin-dan-terbit-langsung.md) dan [ADR-0057](../decisions/0057-verifikasi-dengan-bukti-street-view.md), laporan warga yang diverifikasi orang kedua bukan lagi satu-satunya jalur data tayang:
+
+- Tempat yang diterbitkan langsung oleh admin tayang tanpa pemeriksaan orang kedua, dengan label publik "Diterbitkan langsung oleh admin" dan tidak pernah ditulis "Diverifikasi" (FR-81).
+- Tempat yang dinilai tim dari gambar Street View tayang dengan label verifikasi tim biasa. Asal datanya hanya terlihat publik di keterangan foto (FR-83, [ADR-0058](../decisions/0058-tempat-street-view-tampil-sebagai-terverifikasi-tim.md)).
+- Kandidat OpenStreetMap dan petunjuk dari sumber lain tampil terpisah dengan label "belum diperiksa tim" dan tidak dihitung sebagai data AksesBogor (FR-70, FR-73).
+
+Rumusan G3 sendiri belum diubah lewat ADR; lihat [bagian 14](#14-pertanyaan-terbuka).
 
 ### Non-tujuan untuk MVP
 
@@ -49,6 +57,7 @@ AksesBogor adalah web mobile-first yang membantu difabel dan pendampingnya menge
 | Pendamping dan keluarga | Merencanakan kunjungan bersama difabel | Ringkasan cepat di halaman detail |
 | Kontributor (warga, mahasiswa) | Melapor cepat dari ponsel di lokasi | Login dan formulir yang sederhana |
 | Verifikator (tim AksesBogor) | Memeriksa, memperbaiki, dan menerbitkan laporan | Antrean yang jelas dan alasan penolakan yang terstandar |
+| Admin (tim AksesBogor) | Mengelola tempat, menerbitkan langsung, menurunkan tempat, dan mengatur tim verifikator | Daftar dengan saringan dan riwayat setiap tempat |
 
 ## 5. Cakupan MVP
 
@@ -117,8 +126,19 @@ Prioritas memakai MoSCoW: Must (wajib untuk MVP), Should (sebaiknya ada), Could 
 | FR-34 | Verifikator bisa menyembunyikan atau mengaburkan foto yang memperlihatkan wajah atau pelat nomor. | Should |
 | FR-35 | Setiap perubahan data lokasi tercatat di log audit (siapa, kapan, apa). | Should |
 | FR-36 | Peran verifikator hanya bisa diberikan oleh admin. | Must |
-| FR-37 | Verifikator tidak bisa memverifikasi laporannya sendiri dan hanya melihat nama tampilan pelapor. | Must |
+| FR-37 | Verifikator tidak bisa memverifikasi laporannya sendiri dan hanya melihat nama tampilan pelapor. Pengecualian khusus peran admin: admin boleh menerbitkan laporannya sendiri secara langsung (FR-81, [ADR-0051](../decisions/0051-kelola-tempat-oleh-admin-dan-terbit-langsung.md)). | Must |
 | FR-38 | Lokasi yang terakhir diverifikasi lebih dari 12 bulan lalu ditandai perlu dicek ulang. | Could |
+
+### Kelola tempat dan verifikasi dari Street View ([ADR-0051](../decisions/0051-kelola-tempat-oleh-admin-dan-terbit-langsung.md), [ADR-0057](../decisions/0057-verifikasi-dengan-bukti-street-view.md), [ADR-0058](../decisions/0058-tempat-street-view-tampil-sebagai-terverifikasi-tim.md))
+
+Prioritas di bagian ini *(usulan)*; ADR-nya tidak menetapkan prioritas.
+
+| ID | Kebutuhan | Prioritas |
+| --- | --- | --- |
+| FR-80 | Admin punya halaman Kelola tempat di dasbor (`/verifikasi/tempat`): daftar tempat dengan pencarian dan saringan kategori, kecamatan, status, asal data, dan keadaan tayang; tambah dan ubah tempat dengan bagian formulir Laporkan; membuat tempat dari kandidat OpenStreetMap; dan riwayat setiap tempat dari log audit. Jawaban Tersedia dan Tidak perlu butuh foto bertag fasilitas itu; tanpa foto, jawabannya disimpan sebagai Belum tahu. Foto dari admin tidak melewati penyunting kaburkan (FR-34), jadi admin bertanggung jawab tidak mengunggah wajah atau pelat nomor. Setiap tindakan wajib diberi alasan dan tercatat di log audit ([ADR-0051](../decisions/0051-kelola-tempat-oleh-admin-dan-terbit-langsung.md)). | Should *(usulan)* |
+| FR-81 | Admin bisa memilih "Terbitkan langsung (admin)" di ringkasan Laporkan. Laporan itu melewati validasi yang sama dengan verifikasi, lalu langsung tayang. Detail, Jelajahi, dan Peta menulis "Diterbitkan langsung oleh admin" beserta tanggalnya, tidak pernah "Diverifikasi", dan nama admin tidak tampil. Agen AI memakai sebutan yang sama. Bila verifikator kemudian menerbitkan laporan warga tentang tempat itu, tempat kembali berlabel verifikasi biasa ([ADR-0051](../decisions/0051-kelola-tempat-oleh-admin-dan-terbit-langsung.md)). | Should *(usulan)* |
+| FR-82 | "Hapus" di Kelola tempat menurunkan tempat dari tayang dengan alasan wajib, bukan menghapusnya. Tempat yang diturunkan hilang dari semua halaman publik, angka, dan Agen AI, dan admin bisa menayangkannya lagi. Hapus permanen tidak tersedia ([ADR-0051](../decisions/0051-kelola-tempat-oleh-admin-dan-terbit-langsung.md)). | Should *(usulan)* |
+| FR-83 | Tim bisa memverifikasi data yang belum diperiksa (salinan petunjuk, tempat admin, dan kandidat OpenStreetMap) dari gambar resmi Google Street View bertanggal 2022 atau lebih baru. Hanya yang terlihat jelas yang dihitung; Toilet Difabel dan Lift selalu Belum tahu. Data terjawab bila jawaban pintu masuk bukan Belum tahu: tempatnya dibuat atau diperbarui, gambarnya dipasang sebagai foto bertag Pintu masuk dengan keterangan "Sumber: Google Street View" dan bulan gambarnya, dan tanggal verifikasi terakhir diisi awal bulan gambar itu, sehingga FR-38 dihitung dari umur gambar. Tempat itu tampil di publik dan di Agen AI sama seperti tempat yang diverifikasi tim ([ADR-0058](../decisions/0058-tempat-street-view-tampil-sebagai-terverifikasi-tim.md)); asal datanya tetap tersimpan di database, log audit, dan Kelola tempat ("Dari Street View"). Data yang tidak terjawab disembunyikan tanpa dihapus dan bisa dikembalikan. Laporan warga tidak disentuh. Penilaian ditulis orang, dan hasil dry run diperiksa sebelum diterapkan ([ADR-0057](../decisions/0057-verifikasi-dengan-bukti-street-view.md), [runbook verifikasi Street View](../operations/verifikasi-street-view.md)). | Could *(usulan)* |
 
 ### Notifikasi dan konten
 
@@ -186,7 +206,13 @@ Semua kebutuhan di bagian ini berada di balik saklar di API (`ROUTE_ASSISTANT_EN
 2. Membandingkan laporan dengan data saat ini dan foto.
 3. Menerbitkan, meminta klarifikasi, atau menolak dengan alasan.
 
-### E. Bertanya kepada Agen AI
+### E. Mengelola tempat sebagai admin
+
+1. Admin membuka Kelola tempat dari dasbor.
+2. Menambah tempat (dari awal atau dari kandidat OpenStreetMap), mengubah, atau menurunkan tempat, selalu dengan alasan.
+3. Tempat tayang berlabel "Diterbitkan langsung oleh admin", dan tindakannya tercatat di riwayat tempat.
+
+### F. Bertanya kepada Agen AI
 
 1. Pengunjung membuka Agen AI dari menu, atau memilih "Tanya rute ke sini" di Detail lokasi.
 2. Membaca pemberitahuan privasi, lalu menulis pertanyaan atau memilih saran pertanyaan.
@@ -198,11 +224,11 @@ Semua kebutuhan di bagian ini berada di balik saklar di API (`ROUTE_ASSISTANT_EN
 | Entitas | Atribut utama |
 | --- | --- |
 | Pengguna | id, nama tampilan, email, peran (pengguna, verifikator, admin), waktu dan versi persetujuan Kebijakan Privasi |
-| Lokasi | id, nama, kategori, kecamatan, kota, koordinat, patokan, status dan ringkasan fasilitas (dihitung), deskripsi, tanggal verifikasi terakhir |
+| Lokasi | id, nama, kategori, kecamatan, kota, koordinat, patokan, status dan ringkasan fasilitas (dihitung), deskripsi, tanggal verifikasi terakhir, sumber verifikasi (laporan atau Street View) dengan bulan gambar Street View, waktu dan akun terbit langsung admin, keadaan tayang (tayang atau diturunkan) |
 | Fasilitas lokasi | lokasi, jenis fasilitas, ketersediaan (Tersedia, Tidak tersedia, Tidak perlu, Belum diketahui), alasan, catatan |
 | Laporan | id, pelapor (kosong bila akunnya dihapus), jenis (baru, perubahan, kekurangan), lokasi terkait, isian, status (menunggu, klarifikasi, diterbitkan, ditolak), alasan, waktu |
-| Foto | id, laporan, lokasi, berkas, tag objek, teks alternatif, status moderasi |
-| Log audit | entitas, pengubah, waktu, perubahan |
+| Foto | id, laporan, lokasi, berkas, tag objek, teks alternatif, status moderasi, sumber (mis. Street View) |
+| Log audit | entitas, pengubah (akun atau skrip), waktu, perubahan, alasan |
 
 ## 10. Metrik Keberhasilan
 
@@ -239,6 +265,8 @@ Jadwal ada di rencana proyek terpisah; dokumen ini hanya mengatur urutan.
 | Adegan 3D membebani GPU ponsel kelas bawah | Poster diam sampai three.js siap, rasio piksel dan peta bayangan dibatasi, gerak berhenti saat gerak dikurangi atau hero tidak terlihat, dan tombol hentikan selalu ada ([ADR-0028](../decisions/0028-adegan-3d-three-js-untuk-hero-dan-rute.md)) |
 | Figma tertinggal dari kode sejak design system datar | Snapshot token di akses-bogor-web menjadi sumber sampai variable dan frame Figma diperbarui ([ADR-0027](../decisions/0027-design-system-datar-dan-ilustrasi-3d.md)) |
 | Foto memuat data pribadi orang lain | Moderasi foto dan penghapusan EXIF |
+| Data tayang tanpa pemeriksaan orang kedua (tempat admin), atau dari bukti yang lebih lemah (Street View hanya melihat pintu masuk dari jalan, dan gambarnya bisa berumur beberapa tahun) | Label publik untuk tempat admin, aturan bukti foto, dan log audit ([ADR-0051](../decisions/0051-kelola-tempat-oleh-admin-dan-terbit-langsung.md)); untuk Street View hanya gambar 2022 atau lebih baru, hanya yang terlihat jelas, dry run diperiksa orang, dan asal data tetap tersimpan sehingga label sumbernya bisa dipasang lagi ([ADR-0057](../decisions/0057-verifikasi-dengan-bukti-street-view.md), [ADR-0058](../decisions/0058-tempat-street-view-tampil-sebagai-terverifikasi-tim.md)) |
+| Google meminta gambar Street View atau salinan atribut Google Maps dihapus, karena cara pengambilannya bertentangan dengan syarat Google Maps | Risiko ini diterima pemilik produk. Setiap foto dan salinan diberi sumber dan tanggal, dan bisa didaftar, dibatalkan, atau dihapus dengan langkah di runbook ([ADR-0056](../decisions/0056-impor-atribut-aksesibilitas-google-maps-lewat-apify.md), [ADR-0057](../decisions/0057-verifikasi-dengan-bukti-street-view.md)) |
 | Pemakaian Mapbox melewati kuota gratis | Pantau pemakaian bulanan, batasi token per domain, dan cache data peta yang tidak berubah |
 | Agen AI atau kartu rute memberi rasa aman palsu, mis. rute yang melewati tangga atau kerb tinggi | Peringatan tetap di setiap rute, rute tidak pernah disebut aksesibel atau dijamin bisa dilewati, kelengkapan data OpenStreetMap tampil di kartu, dan pemeriksaan di kode membuang klaim yang dilarang ([ADR-0042](../decisions/0042-agen-rute-jalan-kaki-dan-informasi-aksesibilitas.md), [ADR-0050](../decisions/0050-asisten-rute-publik.md), [ADR-0055](../decisions/0055-rute-pejalan-kaki-aksesibel-dengan-valhalla.md)) |
 | Rute hanya sebaik data OpenStreetMap: trotoar dan kerb banyak yang belum tercatat, kerb tinggi tidak dihindari, dan kemiringan belum dihitung | Persen kelengkapan data dan peringatan di setiap kartu rute; ubin rute dibangun ulang setiap minggu ([ADR-0055](../decisions/0055-rute-pejalan-kaki-aksesibel-dengan-valhalla.md)) |
