@@ -87,10 +87,22 @@ Prioritas memakai MoSCoW: Must (wajib untuk MVP), Should (sebaiknya ada), Could 
 | FR-02 | Pengguna bisa mencari lokasi berdasarkan nama, termasuk kecocokan sebagian kata. | Must |
 | FR-03 | Pengguna bisa memfilter berdasarkan kategori (boleh lebih dari satu), kecamatan, fasilitas yang tersedia, dan status. | Must |
 | FR-04 | Hasil tampil sebagai Location card; jumlah hasil sesuai data yang tampil. | Must |
-| FR-05 | Peta Kota Bogor menampilkan marker per status (warna, ikon, dan label di legenda), kontrol zoom, dan tombol ke tampilan daftar dengan filter yang sama. | Must |
+| FR-05 | Peta Kota Bogor menampilkan marker per status (warna, ikon, dan label di legenda), kontrol zoom, dan tombol ke tampilan daftar dengan filter yang sama. Setiap marker juga memuat ikon kategori, dan garis batas Kota Bogor selalu tampil ([ADR-0053](../decisions/0053-peta-tematik-dan-batas-kota.md)). | Must |
 | FR-06 | Detail lokasi menampilkan nama, kategori, kecamatan, status, keempat fasilitas beserta ketersediaan, alasan bila Tidak tersedia, dan catatannya, deskripsi, foto, peta mini, dan tanggal verifikasi terakhir. | Must |
 | FR-07 | Detail menampilkan ringkasan "X dari Y fasilitas tersedia" dan satu kalimat alasan status ([ADR-0018](../decisions/0018-status-pintu-masuk-dulu-dan-ringkasan-fasilitas.md)). | Must |
 | FR-08 | Pengguna bisa membagikan tautan lokasi. | Could |
+
+### Peta dan sumber data lain ([ADR-0049](../decisions/0049-lapisan-kandidat-openstreetmap-belum-ada-data.md), [ADR-0052](../decisions/0052-petunjuk-aksesibilitas-dari-mapbox-dan-google.md), [ADR-0053](../decisions/0053-peta-tematik-dan-batas-kota.md), [ADR-0056](../decisions/0056-impor-atribut-aksesibilitas-google-maps-lewat-apify.md))
+
+Prioritas di bagian ini *(usulan)*; ADR-nya tidak menetapkan prioritas.
+
+| ID | Kebutuhan | Prioritas |
+| --- | --- | --- |
+| FR-70 | Peta menampilkan tempat OpenStreetMap dari empat kategori yang belum punya data AksesBogor sebagai lapisan "Belum ada data" yang terpisah: tanpa status, ringkasan fasilitas, tanggal verifikasi, atau warna dan ikon status, dan tidak dihitung di Beranda, Jelajahi, atau angka mana pun. Tag `wheelchair` hanya tampil sebagai "Menurut OpenStreetMap: …". Lapisan bisa dimatikan dari legenda, atribusi OpenStreetMap tampil selama lapisan menyala, dan bagian "Belum ada data" di panel daftar menjadi alternatifnya. "Laporkan tempat ini" membuka Laporkan dengan nama, kategori, dan pin awal terisi. Kandidat hilang setelah lokasi berkategori sama terbit dalam 50 m ([ADR-0049](../decisions/0049-lapisan-kandidat-openstreetmap-belum-ada-data.md)). | Should *(usulan)* |
+| FR-71 | Peta punya pemilih "Peta tematik" per kecamatan: Prioritas pemetaan, Persebaran disabilitas, dan Kecamatan paling aksesibel, satu lapisan sekaligus, dengan skala ungu yang terpisah dari warna status. Setiap lapisan punya kunci, kalimat batas data dan sumbernya, dan tabel sebagai alternatif. Dua lapisan pertama memakai data Dinas Sosial dan hanya ada selama `DISABILITY_DATA_ENABLED` menyala. Skor kecamatan selalu ditemani jumlah tempat yang punya keterangan dan berapa yang belum diperiksa tim, dan kecamatan dengan kurang dari 5 tempat ber-keterangan ditulis "Data belum cukup" ([ADR-0053](../decisions/0053-peta-tematik-dan-batas-kota.md)). | Could *(usulan)* |
+| FR-72 | Di Peta, pengguna bisa menekan "Tampilkan lokasi saya". Lokasi perangkat baru dibaca setelah penjelasan dan izin, hanya dipakai di browser untuk menggeser peta dan menaruh titik, tidak dikirim ke server AksesBogor, dan tidak disimpan ([Kebijakan Privasi](kebijakan-privasi.md); belum ada ADR). | Could *(usulan)* |
+| FR-73 | Detail lokasi dan kartu Peta bisa menampilkan bagian "Petunjuk dari sumber lain (belum diperiksa tim)" dari Mapbox dan Google. Petunjuk diambil langsung tanpa disimpan, menyebut penyedia dan atribusinya, tidak pernah mengubah status, jawaban fasilitas, atau ringkasan, dan tidak diberikan ke Agen AI. Fitur ini berada di balik `PROVIDER_HINTS_ENABLED`, yang mati secara bawaan ([ADR-0052](../decisions/0052-petunjuk-aksesibilitas-dari-mapbox-dan-google.md)). Salinan tersimpan untuk kandidat OpenStreetMap tampil dengan tanggal pengambilannya, kecuali yang sudah disembunyikan oleh putaran Street View (FR-83, [ADR-0057](../decisions/0057-verifikasi-dengan-bukti-street-view.md)). | Could *(usulan)* |
+| FR-74 | Admin bisa mengisi salinan atribut aksesibilitas Google Maps untuk kandidat OpenStreetMap yang bernama, lewat aktor Apify. Hasil dicocokkan menurut kategori, nama, dan jarak paling jauh 400 m. Hanya grup Aksesibilitas yang disimpan, dengan sumber, tanggal, dan tanda belum diperiksa tim. Impor dijalankan dengan tangan setelah dry run diperiksa, dan tidak pernah menambah atau mengubah lokasi AksesBogor ([ADR-0056](../decisions/0056-impor-atribut-aksesibilitas-google-maps-lewat-apify.md), [runbook impor](../operations/impor-atribut-google-maps.md)). Apakah impor berikutnya masih dijalankan belum diputuskan ([ADR-0057](../decisions/0057-verifikasi-dengan-bukti-street-view.md)). | Could *(usulan)* |
 
 ### Akun ([ADR-0011](../decisions/0011-pelapor-wajib-login.md))
 
@@ -186,6 +198,7 @@ Semua kebutuhan di bagian ini berada di balik saklar di API (`ROUTE_ASSISTANT_EN
 1. Pengguna membuka Beranda atau Explore.
 2. Mencari nama tempat atau memfilter kategori, kecamatan, dan fasilitas.
 3. Membuka Detail dan membaca status, fasilitas, foto, serta tanggal verifikasi.
+4. Di Peta, tempat yang belum punya data tampil sebagai "Belum ada data". Pengguna bisa memilih "Laporkan tempat ini" untuk memulai laporan.
 
 ### B. Melaporkan tempat baru
 
@@ -228,6 +241,8 @@ Semua kebutuhan di bagian ini berada di balik saklar di API (`ROUTE_ASSISTANT_EN
 | Fasilitas lokasi | lokasi, jenis fasilitas, ketersediaan (Tersedia, Tidak tersedia, Tidak perlu, Belum diketahui), alasan, catatan |
 | Laporan | id, pelapor (kosong bila akunnya dihapus), jenis (baru, perubahan, kekurangan), lokasi terkait, isian, status (menunggu, klarifikasi, diterbitkan, ditolak), alasan, waktu |
 | Foto | id, laporan, lokasi, berkas, tag objek, teks alternatif, status moderasi, sumber (mis. Street View) |
+| Kandidat OpenStreetMap | id OpenStreetMap, nama, kategori, kecamatan, koordinat, tag `wheelchair`, salinan petunjuk pihak ketiga dengan sumber dan tanggalnya, tanda disembunyikan |
+| Data disabilitas kecamatan | kecamatan, jenis, tahun, jumlah terdaftar di Dinas Sosial |
 | Log audit | entitas, pengubah (akun atau skrip), waktu, perubahan, alasan |
 
 ## 10. Metrik Keberhasilan
@@ -258,7 +273,8 @@ Jadwal ada di rencana proyek terpisah; dokumen ini hanya mengatur urutan.
 
 | Risiko | Mitigasi |
 | --- | --- |
-| Data awal terlalu sedikit sehingga produk terasa kosong | Survei lapangan oleh tim, kerja sama komunitas, dan impor data `wheelchair=*` dari OpenStreetMap (PT-12) |
+| Data awal terlalu sedikit sehingga produk terasa kosong | Kandidat OpenStreetMap "Belum ada data" sebagai jalan pintas melapor ([ADR-0049](../decisions/0049-lapisan-kandidat-openstreetmap-belum-ada-data.md)), verifikasi dari Street View ([ADR-0057](../decisions/0057-verifikasi-dengan-bukti-street-view.md)), Kelola tempat ([ADR-0051](../decisions/0051-kelola-tempat-oleh-admin-dan-terbit-langsung.md)), survei lapangan oleh tim, dan kerja sama komunitas (PT-12) |
+| Petunjuk pihak ketiga terbaca sebagai data AksesBogor, atau terpasang ke tempat yang salah | Bagian terpisah berlabel "belum diperiksa tim", sumber dan tanggal selalu disebut, syarat pencocokan nama dan jarak yang ketat, dan saklar untuk mematikannya ([ADR-0052](../decisions/0052-petunjuk-aksesibilitas-dari-mapbox-dan-google.md), [ADR-0053](../decisions/0053-peta-tematik-dan-batas-kota.md)) |
 | Kewajiban login menurunkan jumlah laporan | Login cepat, isian formulir tidak hilang saat diarahkan ke login |
 | Antrean verifikasi menumpuk | Verifikator mitra terlatih, target waktu verifikasi, dan alasan penolakan baku ([ADR-0019](../decisions/0019-verifikasi-tim-dan-mitra-terlatih.md)) |
 | Data cepat usang | Tanggal verifikasi terakhir di Detail dan alur "Laporkan kekurangan" |
