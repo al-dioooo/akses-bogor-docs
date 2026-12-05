@@ -12,7 +12,7 @@ Bagian yang ditandai *(usulan)* belum menjadi keputusan dan perlu disepakati lew
 
 ## 1. Ringkasan
 
-AksesBogor adalah web mobile-first yang membantu difabel dan pendampingnya mengetahui aksesibilitas fasilitas publik di Kota Bogor sebelum berangkat. Data lokasi berasal dari laporan warga yang sudah login, lalu diverifikasi tim sebelum tayang. MVP mencakup empat kategori tempat (Kampus, Masjid, Halte, Rumah Sakit) dan empat fasilitas (Ramp, Toilet Difabel, Guiding Block, Lift), dibangun dengan design system kaca "Ungu Inklusi".
+AksesBogor adalah web mobile-first yang membantu difabel dan pendampingnya mengetahui aksesibilitas fasilitas publik di Kota Bogor sebelum berangkat. Data lokasi berasal dari laporan warga yang sudah login, lalu diverifikasi tim sebelum tayang. MVP mencakup empat kategori tempat (Kampus, Masjid, Halte, Rumah Sakit) dan empat fasilitas (Ramp, Toilet Difabel, Guiding Block, Lift), dibangun dengan design system datar berpalet "Ungu Inklusi" dan ilustrasi adegan 3D ([ADR-0027](../decisions/0027-design-system-datar-dan-ilustrasi-3d.md), [ADR-0028](../decisions/0028-adegan-3d-three-js-untuk-hero-dan-rute.md)).
 
 ## 2. Masalah
 
@@ -140,15 +140,15 @@ Prioritas memakai MoSCoW: Must (wajib untuk MVP), Should (sebaiknya ada), Could 
 | Area | Kebutuhan |
 | --- | --- |
 | Aksesibilitas | WCAG 2.2 AA sebagai syarat rilis, diuji di CI, di setiap PR, dengan pembaca layar setiap rilis, dan lewat audit sebelum alpha dan beta ([ADR-0021](../decisions/0021-wcag-22-aa-dan-pengujian-berlapis.md)): navigasi keyboard penuh, label dan landmark yang benar, cincin fokus terlihat, status selalu berupa teks + ikon + warna, peta punya alternatif daftar, tampilan tetap utuh di lebar 320 px dan zoom 200%, target sentuh minimal 44 × 44 px. |
-| Preferensi pengguna | `prefers-reduced-transparency` memakai mode Solid, `prefers-color-scheme: dark` memakai mode Dark, `prefers-reduced-motion` dihormati ([ADR-0009](../decisions/0009-design-system-kaca-ungu-inklusi.md)). |
+| Preferensi pengguna | Dua mode warna: Terang (bawaan) dan Gelap, dengan `prefers-color-scheme: dark` memakai mode Gelap. Mode Kaca dan Solid sudah dihapus, jadi `prefers-reduced-transparency` tidak perlu ditangani lagi. Bila perangkat meminta gerak dikurangi (`prefers-reduced-motion`) atau pengguna memilih "Kurangi gerakan", adegan 3D berhenti dan gambar diam yang tampil ([ADR-0027](../decisions/0027-design-system-datar-dan-ilustrasi-3d.md), [ADR-0028](../decisions/0028-adegan-3d-three-js-untuk-hero-dan-rute.md)). |
 | Pengujian aksesibilitas | Uji dengan TalkBack dan VoiceOver, plus uji kegunaan bersama pengguna difabel sebelum beta. Uji kegunaan mencatat keberhasilan tugas, SEQ setelah tiap tugas, dan SUS di akhir sesi (target di [bagian 10](#10-metrik-keberhasilan)). Kuesioner SEQ dan SUS bisa diisi semua peserta: versi Bahasa Indonesia yang terbaca pembaca layar atau dibacakan fasilitator untuk peserta netra, serta teks tertulis atau juru bahasa isyarat untuk peserta Tuli. |
-| Mobile dan performa | Dirancang mulai 360 px. *(usulan)* Largest Contentful Paint ≤ 2,5 detik di jaringan 4G pada ponsel kelas menengah; gambar dikompres dan dimuat bertahap; blur dimatikan pada perangkat lemah. |
+| Mobile dan performa | Dirancang mulai 360 px. *(usulan)* Largest Contentful Paint ≤ 2,5 detik di jaringan 4G pada ponsel kelas menengah; gambar dikompres dan dimuat bertahap. Hero menampilkan poster diam lebih dulu; three.js baru dimuat setelah Beranda tampil, dan tidak dimuat sama sekali bila gerak dikurangi atau WebGL tidak tersedia ([ADR-0028](../decisions/0028-adegan-3d-three-js-untuk-hero-dan-rute.md)). |
 | PWA | Bisa dipasang ke layar utama. Halaman yang pernah dibuka tetap tampil saat offline (Could). |
 | Privasi dan keamanan | Sesuai UU No. 27 Tahun 2022: data pribadi minimal, HTTPS, metadata lokasi (EXIF) dihapus dari foto, dan akun bisa dihapus. |
 | Bahasa | Bahasa Indonesia sederhana, string di berkas pesan agar siap i18n, `lang="id"` ([ADR-0020](../decisions/0020-antarmuka-bahasa-indonesia-siap-i18n.md)). |
 | Browser | Chrome Android dan Safari iOS dua versi terakhir; Chrome, Firefox, Safari, dan Edge versi terbaru di desktop. |
 | Peta | Mapbox GL JS dan pencarian Mapbox dengan token berumur pendek dari Fastify; logo Mapbox dan "© Mapbox © OpenStreetMap" selalu terlihat; perangkat tanpa WebGL diarahkan ke Explore ([ADR-0016](../decisions/0016-peta-dan-pencarian-mapbox.md)). |
-| Konsistensi UI | Semua layar memakai komponen dan token dari design system Figma ([ADR-0009](../decisions/0009-design-system-kaca-ungu-inklusi.md)). |
+| Konsistensi UI | Semua layar memakai komponen dan token design system datar: tanpa kaca dan blur, permukaan putih bergaris tipis, dan ungu sebagai warna aksi. Sumber token adalah snapshot di akses-bogor-web; variable dan frame Figma diperbarui menyusul. Ilustrasi dan pin 3D bersifat dekoratif, dan informasinya selalu tertulis di teks halaman ([ADR-0027](../decisions/0027-design-system-datar-dan-ilustrasi-3d.md), [ADR-0028](../decisions/0028-adegan-3d-three-js-untuk-hero-dan-rute.md), [Fondasi Visual](../design/fondasi-visual.md)). |
 | Tech stack | Next.js di Vercel, API Fastify dan PostgreSQL + PostGIS di Evergarden (VM OCI region Batam) yang dibuka lewat Cloudflare Tunnel, foto di Cloudflare R2 ([ADR-0013](../decisions/0013-tech-stack-nextjs-fastify.md), [ADR-0025](../decisions/0025-api-dan-postgresql-di-vps-sendiri.md), [ADR-0026](../decisions/0026-api-dan-postgresql-di-evergarden-oci.md)). |
 
 ## 8. Alur Utama
@@ -221,7 +221,8 @@ Jadwal ada di rencana proyek terpisah; dokumen ini hanya mengatur urutan.
 | Kewajiban login menurunkan jumlah laporan | Login cepat, isian formulir tidak hilang saat diarahkan ke login |
 | Antrean verifikasi menumpuk | Verifikator mitra terlatih, target waktu verifikasi, dan alasan penolakan baku ([ADR-0019](../decisions/0019-verifikasi-tim-dan-mitra-terlatih.md)) |
 | Data cepat usang | Tanggal verifikasi terakhir di Detail dan alur "Laporkan kekurangan" |
-| Efek kaca berat atau kontras turun di perangkat tertentu | Mode Solid dan audit kontras di setiap rilis |
+| Adegan 3D membebani GPU ponsel kelas bawah | Poster diam sampai three.js siap, rasio piksel dan peta bayangan dibatasi, gerak berhenti saat gerak dikurangi atau hero tidak terlihat, dan tombol hentikan selalu ada ([ADR-0028](../decisions/0028-adegan-3d-three-js-untuk-hero-dan-rute.md)) |
+| Figma tertinggal dari kode sejak design system datar | Snapshot token di akses-bogor-web menjadi sumber sampai variable dan frame Figma diperbarui ([ADR-0027](../decisions/0027-design-system-datar-dan-ilustrasi-3d.md)) |
 | Foto memuat data pribadi orang lain | Moderasi foto dan penghapusan EXIF |
 | Pemakaian Mapbox melewati kuota gratis | Pantau pemakaian bulanan, batasi token per domain, dan cache data peta yang tidak berubah |
 | Agen rute memberi rasa aman palsu, mis. rute yang melewati tangga | Peringatan tetap di setiap rute, rute tidak pernah disebut aksesibel, dan hambatan OSM disebut bersama batas datanya ([ADR-0042](../decisions/0042-agen-rute-jalan-kaki-dan-informasi-aksesibilitas.md)) |
