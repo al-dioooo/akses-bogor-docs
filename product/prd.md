@@ -3,10 +3,10 @@
 | | |
 | --- | --- |
 | Status | Draft |
-| Versi | 0.5 |
-| Tanggal | 2026-10-21 |
+| Versi | 0.6 |
+| Tanggal | 2026-12-05 |
 | Pemilik | Tim AksesBogor |
-| Issue | #14 |
+| Issue | #14, #172 |
 
 Bagian yang ditandai *(usulan)* belum menjadi keputusan dan perlu disepakati lewat review PR atau ADR.
 
@@ -305,12 +305,12 @@ Urutan di atas tidak lagi sama dengan yang berjalan. Beberapa kebutuhan Could, y
 | ADR | Ringkasan |
 | --- | --- |
 | [0004](../decisions/0004-empat-kategori-lokasi-untuk-mvp.md) | Empat kategori lokasi |
-| [0006](../decisions/0006-laporan-warga-diverifikasi-sebelum-tayang.md) | Laporan warga diverifikasi sebelum tayang |
-| [0009](../decisions/0009-design-system-kaca-ungu-inklusi.md) | Design system kaca, palet Ungu Inklusi |
+| [0006](../decisions/0006-laporan-warga-diverifikasi-sebelum-tayang.md) | Laporan warga diverifikasi sebelum tayang; sebagian diganti 0057 |
+| [0009](../decisions/0009-design-system-kaca-ungu-inklusi.md) | Design system kaca, palet Ungu Inklusi; diganti 0027 |
 | [0010](../decisions/0010-cakupan-wilayah-kota-bogor.md) | Cakupan wilayah Kota Bogor |
 | [0011](../decisions/0011-pelapor-wajib-login.md) | Pelapor wajib login |
 | [0012](../decisions/0012-web-mobile-first-pwa.md) | Web mobile-first (PWA) |
-| [0013](../decisions/0013-tech-stack-nextjs-fastify.md) | Next.js + Fastify, Cloudflare R2; hosting API dan database diganti 0025 |
+| [0013](../decisions/0013-tech-stack-nextjs-fastify.md) | Next.js + Fastify, Cloudflare R2; hosting API dan database diganti 0025, hosting web diganti 0048 |
 | [0014](../decisions/0014-login-google-dan-kode-email.md) | Login dengan Google atau kode email |
 | [0015](../decisions/0015-input-lokasi-peta-gps-pencarian.md) | Lokasi lewat peta, lokasi perangkat, atau pencarian |
 | [0016](../decisions/0016-peta-dan-pencarian-mapbox.md) | Peta dan pencarian Mapbox |
@@ -323,7 +323,9 @@ Urutan di atas tidak lagi sama dengan yang berjalan. Beberapa kebutuhan Could, y
 | [0023](../decisions/0023-hingga-sepuluh-foto-bertag-per-laporan.md) | Hingga 10 foto bertag per laporan |
 | [0024](../decisions/0024-data-setelah-akun-dihapus.md) | Data setelah akun dihapus |
 | [0025](../decisions/0025-api-dan-postgresql-di-vps-sendiri.md) | API dan PostgreSQL di VPS milik tim; server produksi diganti 0026 |
-| [0026](../decisions/0026-api-dan-postgresql-di-evergarden-oci.md) | API dan PostgreSQL produksi di Evergarden (OCI Batam) |
+| [0026](../decisions/0026-api-dan-postgresql-di-evergarden-oci.md) | API dan PostgreSQL produksi di Evergarden (OCI Batam); sebagian diganti 0045, 0048, dan 0059 |
+| [0027](../decisions/0027-design-system-datar-dan-ilustrasi-3d.md) | Design system datar dengan ilustrasi lingkungan 3D, pengganti 0009; ilustrasinya diganti 0028 |
+| [0028](../decisions/0028-adegan-3d-three-js-untuk-hero-dan-rute.md) | Adegan 3D three.js untuk hero dan Rute ke pintu |
 | [0029](../decisions/0029-akun-better-auth-dan-sesi-lewat-server-web.md) | Akun dengan Better Auth, sesi disimpan server web |
 | [0030](../decisions/0030-email-transaksional-resend.md) | Email transaksional lewat Resend |
 | [0031](../decisions/0031-foto-laporan-di-bucket-r2-privat.md) | Foto laporan diproses API, disimpan di bucket R2 privat sampai terbit |
@@ -337,14 +339,40 @@ Urutan di atas tidak lagi sama dengan yang berjalan. Beberapa kebutuhan Could, y
 | [0039](../decisions/0039-email-status-laporan.md) | Email status laporan dengan coba ulang |
 | [0040](../decisions/0040-syarat-layanan-lisensi-laporan-dan-persetujuan.md) | Izin luas atas isi laporan, Syarat Layanan disetujui lewat tombol Lengkapi Akun |
 | [0041](../decisions/0041-halaman-edukasi-sebagai-draf-sampai-ditinjau-komunitas.md) | Halaman edukasi sebagai draf sampai ditinjau komunitas, label "Disabilitas" |
-| [0042](../decisions/0042-agen-rute-jalan-kaki-dan-informasi-aksesibilitas.md) | Agen rute: aplikasi menampilkan rute jalan kaki, model gratis OpenRouter menjawab soal aksesibilitas tujuan |
-| [0043](../decisions/0043-agen-untuk-kontributor-dengan-model-gratis-openrouter.md) | Agen untuk kontributor: tempat tanpa data per prioritas kecamatan, kartu dinamis, data Dinsos di balik flag, model gratis OpenRouter (Proposed) |
+| [0042](../decisions/0042-agen-rute-jalan-kaki-dan-informasi-aksesibilitas.md) | Agen rute: aplikasi menampilkan rute jalan kaki, model gratis OpenRouter menjawab soal aksesibilitas tujuan; sebagian diganti 0047 dan 0050 |
+| [0043](../decisions/0043-agen-untuk-kontributor-dengan-model-gratis-openrouter.md) | Agen untuk kontributor: tempat tanpa data per prioritas kecamatan, kartu dinamis, data Dinsos di balik flag, model gratis OpenRouter (Proposed; sebagian diganti 0047, 0050, dan 0054) |
+| [0044](../decisions/0044-retrieval-dengan-stemmer-dan-padanan-kata.md) | Retrieval basis pengetahuan dengan stemmer bahasa Indonesia, padanan kata, dan peringkat yang diperbaiki (Proposed) |
+| [0045](../decisions/0045-alamat-staging-di-aldio-dev.md) | Alamat staging web, API, dan foto di aldio.dev; sebagian diganti 0048 |
+| [0046](../decisions/0046-dasbor-akun-di-route-group-dengan-ringkasan-per-peran.md) | Dasbor akun dengan Ringkasan per peran, URL lama tetap (Proposed) |
+| [0047](../decisions/0047-model-agen-kontributor-claude-haiku-lewat-claude-api.md) | Model agen: Claude Haiku 5.5 lewat Claude API, tanpa cadangan otomatis ke OpenRouter |
+| [0048](../decisions/0048-web-di-host-sendiri-di-evergarden-oci.md) | Web di-host sendiri dengan systemd dan `next start`, deploy dari `release`, rollback otomatis; servernya diganti 0059 |
+| [0049](../decisions/0049-lapisan-kandidat-openstreetmap-belum-ada-data.md) | Tempat OpenStreetMap tampil di Peta sebagai kandidat "Belum ada data", tanpa status |
+| [0050](../decisions/0050-asisten-rute-publik.md) | Asisten rute untuk semua pengunjung, kartu rute dari aplikasi, jatah per IP; halaman dan namanya diganti 0054 |
+| [0051](../decisions/0051-kelola-tempat-oleh-admin-dan-terbit-langsung.md) | Admin mengelola tempat dan boleh terbit langsung, dengan label publik "Diterbitkan langsung oleh admin" |
+| [0052](../decisions/0052-petunjuk-aksesibilitas-dari-mapbox-dan-google.md) | Petunjuk aksesibilitas Mapbox dan Google berlabel "belum diperiksa tim", tanpa disimpan dan tanpa diberikan ke AI; salinan tersimpan diganti 0057 |
+| [0053](../decisions/0053-peta-tematik-dan-batas-kota.md) | Batas Kota Bogor, ikon kategori di marker, dan peta tematik per kecamatan |
+| [0054](../decisions/0054-agen-ai-satu-pintu.md) | Satu Agen AI di `/agen` untuk semua pengunjung, dengan alat kontributor bagi akun yang sudah masuk |
+| [0055](../decisions/0055-rute-pejalan-kaki-aksesibel-dengan-valhalla.md) | Rute pejalan kaki dari data OpenStreetMap lewat Valhalla, dengan profil kursi roda dan peringatan kelengkapan data |
+| [0056](../decisions/0056-impor-atribut-aksesibilitas-google-maps-lewat-apify.md) | Atribut aksesibilitas Google Maps untuk kandidat OpenStreetMap diambil lewat Apify dan disimpan sebagai salinan pihak ketiga |
+| [0057](../decisions/0057-verifikasi-dengan-bukti-street-view.md) | Verifikasi dari bukti Street View; data yang tidak terjawab disembunyikan; label publiknya diganti 0058 |
+| [0058](../decisions/0058-tempat-street-view-tampil-sebagai-terverifikasi-tim.md) | Tempat dari Street View tampil sebagai terverifikasi tim; asal datanya tetap tersimpan |
+| [0059](../decisions/0059-produksi-pindah-ke-server-tim-di-karawang.md) | Produksi pindah ke server milik tim di Karawang, dengan tata letak dan alur rilis yang sama |
 
 ## 14. Pertanyaan Terbuka
 
-- **PT-12**: sumber data awal.
+- **PT-12**: sumber data awal. Belum ada ADR yang menjawabnya secara langsung. Yang sudah berjalan: kandidat OpenStreetMap (ADR-0049), salinan atribut Google Maps (ADR-0056), dan verifikasi dari Street View (ADR-0057, ADR-0058). Survei lapangan, data pemerintah kota, dan kerja sama komunitas belum diputuskan.
 
 Rincian setiap pertanyaan ada di [Pertanyaan Terbuka](pertanyaan-terbuka.md).
+
+Hal lain yang belum diputuskan lewat ADR:
+
+- **Rumusan G3.** "Semua data yang tayang sudah diverifikasi tim" tidak lagi cocok dengan tempat yang diterbitkan langsung oleh admin (ADR-0051), dan tempat dari Street View tampil sebagai terverifikasi tim tanpa label sumber (ADR-0058). Apakah kedua jenis tempat itu ikut dihitung di metrik "lokasi terverifikasi" ([bagian 10](#10-metrik-keberhasilan)) juga belum diputuskan.
+- **Data "belum diperiksa" yang masih tampil.** ADR-0057 bertujuan menghilangkan data belum diperiksa dari tampilan publik, tetapi pertanyaan terbukanya belum dijawab: apakah kandidat OpenStreetMap termasuk, apakah petunjuk langsung Mapbox dan Google ikut dimatikan, dan apakah impor Google Maps berikutnya masih dijalankan. Terbit langsung oleh admin (ADR-0051) juga tetap tersedia.
+- **ADR yang masih Proposed tetapi sudah menjadi dasar ADR lain**: ADR-0043 (agen kontributor), ADR-0044 (retrieval), dan ADR-0046 (dasbor akun).
+- **Prioritas** kebutuhan baru (FR-15, FR-16, FR-61 sampai FR-66, FR-70 sampai FR-74, FR-80 sampai FR-83) dan urutan [tahapan rilis](#11-tahapan-rilis).
+- **Domain produksi akhir** (ADR-0045).
+- **Rute**: data ketinggian untuk kemiringan, dan apakah rute OpenStreetMap ditampilkan di halaman Peta (ADR-0055).
+- **Halaman edukasi**: ADR-0041 masih mencatat tiga halaman, sedangkan Disabilitas dan Tips sudah dihapus (FR-51).
 
 ## 15. Referensi
 
@@ -352,7 +380,16 @@ Rincian setiap pertanyaan ada di [Pertanyaan Terbuka](pertanyaan-terbuka.md).
 - [Referensi Figma](referensi-figma.md)
 - [Kebijakan Privasi (draf)](kebijakan-privasi.md)
 - [Syarat Layanan (draf)](syarat-layanan.md)
+- [Catatan Kegiatan Pemrosesan Data Pribadi](catatan-kegiatan-pemrosesan.md)
+- [Penilaian Dampak Pelindungan Data Pribadi](penilaian-dampak-pdp.md)
+- [Pemeriksaan UU PDP 2026-11-27](pemeriksaan-uu-pdp-2026-11-27.md)
 - [Fondasi Visual](../design/fondasi-visual.md)
 - [Decision log](../decisions/README.md)
 - [Panduan Verifikasi](../operations/panduan-verifikasi.md)
+- [Runbook Verifikasi Street View](../operations/verifikasi-street-view.md)
+- [Runbook Impor Atribut Google Maps](../operations/impor-atribut-google-maps.md)
+- [Runbook Rute Aksesibel (Valhalla)](../operations/valhalla-rute-aksesibel.md)
+- [Runbook Permintaan Hak Subjek Data](../operations/permintaan-subjek-data.md)
+- [Runbook Kegagalan Pelindungan Data Pribadi](../operations/kegagalan-pelindungan-data.md)
+- [Runbook Cadangan Database](../operations/cadangan-database.md)
 - [Figma: AksesBogor](https://www.figma.com/design/aTaMQUxVF2P1zQlJY3s4du/AksesBogor)
