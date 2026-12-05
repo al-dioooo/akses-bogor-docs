@@ -35,7 +35,7 @@ AksesBogor adalah web mobile-first yang membantu difabel dan pendampingnya menge
 
 - Wilayah di luar Kota Bogor ([ADR-0010](../decisions/0010-cakupan-wilayah-kota-bogor.md)).
 - Aplikasi native Android atau iOS ([ADR-0012](../decisions/0012-web-mobile-first-pwa.md)).
-- Navigasi langsung belokan demi belokan yang mengikuti posisi pengguna. Agen (FR-60) membantu kontributor menemukan tempat yang belum dipetakan dan hanya menampilkan rute jalan kaki ke sana ([ADR-0042](../decisions/0042-agen-rute-jalan-kaki-dan-informasi-aksesibilitas.md), [ADR-0043](../decisions/0043-agen-untuk-kontributor-dengan-model-gratis-openrouter.md)).
+- Navigasi langsung belokan demi belokan yang mengikuti posisi pengguna. Agen AI (FR-60 sampai FR-66) hanya menampilkan kartu rute jalan kaki, dan tidak pernah menjamin sebuah rute bisa dilewati ([ADR-0050](../decisions/0050-asisten-rute-publik.md), [ADR-0055](../decisions/0055-rute-pejalan-kaki-aksesibel-dengan-valhalla.md)).
 - Ulasan bebas, rating bintang, komentar, atau forum.
 - Kategori dan fasilitas di luar daftar MVP ([ADR-0004](../decisions/0004-empat-kategori-lokasi-untuk-mvp.md), [ADR-0017](../decisions/0017-empat-jawaban-ketersediaan-fasilitas.md)).
 - Antarmuka dwibahasa.
@@ -129,11 +129,19 @@ Prioritas memakai MoSCoW: Must (wajib untuk MVP), Should (sebaiknya ada), Could 
 | FR-50 | Halaman Tentang, Kebijakan Privasi, dan Syarat Layanan tersedia sebelum peluncuran. | Must |
 | FR-51 | Halaman edukasi Aksesibilitas, Disabilitas, dan Tips, tayang sebagai draf sampai ditinjau komunitas penyandang disabilitas ([ADR-0041](../decisions/0041-halaman-edukasi-sebagai-draf-sampai-ditinjau-komunitas.md)). | Could |
 
-### Agen rute ([ADR-0042](../decisions/0042-agen-rute-jalan-kaki-dan-informasi-aksesibilitas.md), [ADR-0043](../decisions/0043-agen-untuk-kontributor-dengan-model-gratis-openrouter.md))
+### Agen AI dan rute ([ADR-0042](../decisions/0042-agen-rute-jalan-kaki-dan-informasi-aksesibilitas.md), [ADR-0050](../decisions/0050-asisten-rute-publik.md), [ADR-0054](../decisions/0054-agen-ai-satu-pintu.md), [ADR-0055](../decisions/0055-rute-pejalan-kaki-aksesibel-dengan-valhalla.md))
+
+Semua kebutuhan di bagian ini berada di balik saklar di API (`ROUTE_ASSISTANT_ENABLED`, `ROUTE_AGENT_ENABLED`, `ACCESSIBLE_ROUTER_URL`, dan `DISABILITY_DATA_ENABLED`) dan bisa dimatikan tanpa rilis kode. Prioritas bertanda *(usulan)* belum disepakati.
 
 | ID | Kebutuhan | Prioritas |
 | --- | --- | --- |
-| FR-60 | Kontributor yang sudah masuk bisa bertanya kepada agen AksesBogor tempat umum mana (kampus, masjid, halte, rumah sakit) yang belum punya data, urut menurut prioritas kecamatan, lalu melihat kartu tempat dan kartu rute jalan kaki ke sana. Aplikasi menampilkan rute dari posisi pengguna dengan peringatan tetap, hambatan OpenStreetMap, dan atribusi. Agen tidak menerima posisi atau rute, tidak pernah menyebut rute aksesibel, dan kepada penyandang disabilitas yang meminta rute aksesibel atau bertanya tentang tempat tanpa data terverifikasi, agen menjawab bahwa datanya belum tersedia ([ADR-0043](../decisions/0043-agen-untuk-kontributor-dengan-model-gratis-openrouter.md)). Ini bukan navigasi langsung. | Could |
+| FR-60 | Semua pengunjung, dengan atau tanpa akun, bisa bertanya kepada Agen AI di halaman obrolan `/agen`: mencari lokasi AksesBogor, menanyakan aksesibilitasnya, menanyakan regulasi dan aturan AksesBogor dengan sitasi, dan meminta kartu rute jalan kaki ke sebuah lokasi. Alamat lama `/tanya-rute` dan `/laporkan/bantu-memetakan` dialihkan ke `/agen`. Percakapan hanya disimpan di tab browser itu dan hilang saat tab ditutup ([ADR-0050](../decisions/0050-asisten-rute-publik.md), [ADR-0054](../decisions/0054-agen-ai-satu-pintu.md)). Ini bukan navigasi langsung. | Could |
+| FR-61 | Agen tidak pernah menyebut rute aksesibel, ramah kursi roda, aman, atau bebas hambatan. Aksesibilitas tempat hanya dijelaskan dari jawaban fasilitas yang diperiksa tim, tanpa saran medis, dan tanpa kata "cacat". Aturan ini ada di instruksi sistem dan dijaga juga di kode ([ADR-0050](../decisions/0050-asisten-rute-publik.md)). Agen tidak pernah mengatakan ada orang yang memeriksa di lokasi; bila ditanya, agen menjawab bahwa tim memeriksa dari foto ([ADR-0058](../decisions/0058-tempat-street-view-tampil-sebagai-terverifikasi-tim.md)). | Could *(usulan)* |
+| FR-62 | Model yang dipakai adalah Claude Haiku 5.5 lewat Claude API, dan alat dijalankan di server AksesBogor ([ADR-0047](../decisions/0047-model-agen-kontributor-claude-haiku-lewat-claude-api.md)). Model tidak pernah menerima posisi pengguna, garis atau langkah rute, hambatan di rute, keluaran Mapbox, email, nama tampilan, id akun, atau alamat IP. Petunjuk dari sumber lain dan skor kecamatan juga tidak diberikan ke model ([ADR-0052](../decisions/0052-petunjuk-aksesibilitas-dari-mapbox-dan-google.md), [ADR-0053](../decisions/0053-peta-tematik-dan-batas-kota.md)). Server tidak menyimpan pertanyaan atau jawaban. Sebelum pertanyaan pertama, pengunjung melihat pemberitahuan bahwa pertanyaan dikirim ke Anthropic, dengan tautan ke Kebijakan Privasi. | Could *(usulan)* |
+| FR-63 | Kartu rute digambar aplikasi, bukan model, dari titik awal yang dipilih pengguna setelah penjelasan: lokasi perangkat atau titik di peta. Kartu lebih dulu meminta rute dari data OpenStreetMap lewat Valhalla di server sendiri dengan profil Kursi roda, yang menghindari tangga yang tercatat, dan pengguna bisa beralih ke profil Jalan kaki. Kartu menampilkan jarak, waktu, langkah, kelengkapan data di sepanjang rute (trotoar, permukaan, dan kerb yang tercatat), peringatan, hambatan OpenStreetMap di dekat rute, label tetap "Dihitung dari data OpenStreetMap; kondisi lapangan bisa berbeda.", dan atribusi. Bila rute OpenStreetMap belum aktif, kartu memakai rute Mapbox dengan peringatan tetap. Bila tidak ada rute kursi roda, kartu mengatakannya dan menawarkan rute jalan kaki. Kartu tidak pernah menyebut rute dijamin bisa dilewati ([ADR-0042](../decisions/0042-agen-rute-jalan-kaki-dan-informasi-aksesibilitas.md), [ADR-0055](../decisions/0055-rute-pejalan-kaki-aksesibel-dengan-valhalla.md)). | Could *(usulan)* |
+| FR-64 | Akun yang sudah lengkap, selama agen kontributor dibuka, bisa bertanya di percakapan yang sama tempat umum mana (kampus, masjid, halte, rumah sakit) yang belum punya data, urut menurut prioritas kecamatan, lalu melihat kartu tempat dengan ajakan Laporkan. Prioritas kecamatan memakai jumlah penyandang disabilitas yang terdaftar di Dinas Sosial, dan hanya ada selama `DISABILITY_DATA_ENABLED` menyala ([ADR-0043](../decisions/0043-agen-untuk-kontributor-dengan-model-gratis-openrouter.md), masih Proposed; [ADR-0054](../decisions/0054-agen-ai-satu-pintu.md)). | Could |
+| FR-65 | Pemakaian dibatasi: 5 pertanyaan per hari WIB per IP untuk pengunjung tanpa akun dan per akun untuk yang sudah masuk, batas harian untuk semua penanya (bawaan 300 pertanyaan), dan batas per jam. Bila jatah habis atau penyedia model gangguan, agen menjawab dengan pesan yang jelas dan bagian lain situs tetap berjalan. Alamat IP tidak disimpan ke database atau log ([ADR-0047](../decisions/0047-model-agen-kontributor-claude-haiku-lewat-claude-api.md), [ADR-0050](../decisions/0050-asisten-rute-publik.md), [ADR-0054](../decisions/0054-agen-ai-satu-pintu.md)). | Could *(usulan)* |
+| FR-66 | *(usulan)* Pencarian basis pengetahuan agen memakai stemmer bahasa Indonesia, daftar padanan kata, dan peringkat yang diperbaiki, tanpa layanan luar ([ADR-0044](../decisions/0044-retrieval-dengan-stemmer-dan-padanan-kata.md), masih Proposed). | Could *(usulan)* |
 
 ## 7. Kebutuhan Non-fungsional
 
@@ -177,6 +185,13 @@ Prioritas memakai MoSCoW: Must (wajib untuk MVP), Should (sebaiknya ada), Could 
 1. Verifikator membuka antrean dan memilih laporan terlama.
 2. Membandingkan laporan dengan data saat ini dan foto.
 3. Menerbitkan, meminta klarifikasi, atau menolak dengan alasan.
+
+### E. Bertanya kepada Agen AI
+
+1. Pengunjung membuka Agen AI dari menu, atau memilih "Tanya rute ke sini" di Detail lokasi.
+2. Membaca pemberitahuan privasi, lalu menulis pertanyaan atau memilih saran pertanyaan.
+3. Agen menjawab dengan sumbernya. Bila rute diminta, pengguna memilih titik awal dan aplikasi menampilkan kartu rute beserta peringatannya.
+4. Akun yang sudah masuk bisa menanyakan tempat yang belum punya data, lalu membuka Laporkan dari kartu tempat.
 
 ## 9. Model Data (ringkas)
 
@@ -225,7 +240,10 @@ Jadwal ada di rencana proyek terpisah; dokumen ini hanya mengatur urutan.
 | Figma tertinggal dari kode sejak design system datar | Snapshot token di akses-bogor-web menjadi sumber sampai variable dan frame Figma diperbarui ([ADR-0027](../decisions/0027-design-system-datar-dan-ilustrasi-3d.md)) |
 | Foto memuat data pribadi orang lain | Moderasi foto dan penghapusan EXIF |
 | Pemakaian Mapbox melewati kuota gratis | Pantau pemakaian bulanan, batasi token per domain, dan cache data peta yang tidak berubah |
-| Agen rute memberi rasa aman palsu, mis. rute yang melewati tangga | Peringatan tetap di setiap rute, rute tidak pernah disebut aksesibel, dan hambatan OSM disebut bersama batas datanya ([ADR-0042](../decisions/0042-agen-rute-jalan-kaki-dan-informasi-aksesibilitas.md)) |
+| Agen AI atau kartu rute memberi rasa aman palsu, mis. rute yang melewati tangga atau kerb tinggi | Peringatan tetap di setiap rute, rute tidak pernah disebut aksesibel atau dijamin bisa dilewati, kelengkapan data OpenStreetMap tampil di kartu, dan pemeriksaan di kode membuang klaim yang dilarang ([ADR-0042](../decisions/0042-agen-rute-jalan-kaki-dan-informasi-aksesibilitas.md), [ADR-0050](../decisions/0050-asisten-rute-publik.md), [ADR-0055](../decisions/0055-rute-pejalan-kaki-aksesibel-dengan-valhalla.md)) |
+| Rute hanya sebaik data OpenStreetMap: trotoar dan kerb banyak yang belum tercatat, kerb tinggi tidak dihindari, dan kemiringan belum dihitung | Persen kelengkapan data dan peringatan di setiap kartu rute; ubin rute dibangun ulang setiap minggu ([ADR-0055](../decisions/0055-rute-pejalan-kaki-aksesibel-dengan-valhalla.md)) |
+| Saldo atau kuota Claude API habis, atau penyedia model gangguan | Jatah per IP dan per akun, batas harian, dan batas pengeluaran di Claude Console; agen menjawab sibuk dan bagian lain situs tetap berjalan ([ADR-0047](../decisions/0047-model-agen-kontributor-claude-haiku-lewat-claude-api.md), [ADR-0050](../decisions/0050-asisten-rute-publik.md)) |
+| Pertanyaan pengguna diproses Anthropic di luar Indonesia | Disebut di Kebijakan Privasi dan di pemberitahuan sebelum pertanyaan pertama; model tidak menerima posisi atau identitas pengguna ([ADR-0047](../decisions/0047-model-agen-kontributor-claude-haiku-lewat-claude-api.md)) |
 | Server mati, disknya rusak, atau memorinya habis | Dump database setiap malam ke R2 privat, uji pemulihan sebelum beta, batas memori API, dan pemantauan disk dan memori |
 
 ## 13. Keputusan Terkait
