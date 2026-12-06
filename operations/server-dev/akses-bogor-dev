@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+# Server dev AksesBogor di Evergarden: checkout dev mengikuti origin/main (atau branch pratinjau), lalu `next dev` dan
+# `tsx watch` memuat ulang perubahannya sendiri. Runbook: akses-bogor-docs/operations/server-dev.md
+#
+#   akses-bogor-dev status               # branch, commit, dan keadaan service
+#   akses-bogor-dev pakai web <branch>   # jalankan web dev dari branch itu; `pakai web main` untuk kembali
+#   akses-bogor-dev pakai api <branch>   # sama untuk API
+#   akses-bogor-dev sync                 # dipakai akses-bogor-dev-sync.service; jangan jalankan sebagai root
+#   akses-bogor-dev restart-pending      # dipakai akses-bogor-dev-sync.service (ExecStopPost, sebagai root)
+set -euo pipefail
+
+ROOT=/home/aliceevr/dev/akses-bogor/wt
+STATE=/var/lib/akses-bogor-dev
+API_ENV=/etc/akses-bogor-dev/api.env
+OWNER=aliceevr
+NAMES=(api web)
+
+dir_of() { echo "$ROOT/dev-server-$1"; }
+unit_of() { echo "akses-bogor-dev-$1.service"; }
+ref_of() { cat "$STATE/ref-$1" 2>/dev/null || echo main; }
+log() { echo "[$1] $2"; }
+short() { git -C "$(dir_of "$1")" log -1 --format='%h %s' "$2"; }
+
+check_name() {
+  case "${1:-}" in api | web) ;; *) echo "Nama harus api atau web." >&2; exit 2 ;; esac
+}
+
+need_owner() {
+  if [[ $(id -un) != "$OWNER" ]]; then
+    echo "Jalankan sebagai $OWNER, bukan $(id -un): checkout dan $STATE milik $OWNER." >&2
+    exit 2
+  fi
+}
+
+# Sinkronkan satu checkout. Gagal (return 1) tanpa mengubah apa pun bila checkout kotor, branch tidak ada, atau
+# branch yang sama tidak lagi fast-forward.
+sync_one() {
+  local name=$1 dir ref target head applied applied_ref changed restart=0
+  dir=$(dir_of "$name")
+  ref=$(ref_of "$name")
+
+  if [[ $ref != main ]] && ! git -C "$dir" ls-remote --exit-code --heads origin "$ref" >/dev/null; then
+    log "$name" "branch $ref sudah tidak ada di origin (mis. sudah di-merge); kembali ke main"
+    rm -f "$STATE/ref-$name"
+    ref=main
+  fi
+  git -C "$dir" fetch --quiet origin "$ref"
+  target=$(git -C "$dir" rev-parse --verify --quiet "refs/remotes/origin/$ref^{commit}") || {
+    log "$name" "origin/$ref tidak ditemukan; checkout tidak diubah"
+    return 1
+  }
+  head=$(git -C "$dir" rev-parse HEAD)
+  applied=$(cat "$STATE/applied-$name" 2>/dev/null || echo "$head")
+  applied_ref=$(cat "$STATE/applied-ref-$name" 2>/dev/null || echo "")
+  [[ $head == "$target" && $applied == "$target" && $applied_ref == "$ref" ]] && return 0
+
+  if [[ -n $(git -C "$dir" status --porcelain --untracked-files=no) ]]; then
+    log "$name" "checkout punya perubahan lokal, tidak disinkronkan:"
+    git -C "$dir" status --short --untracked-files=no
+    return 1
+  fi
+  if [[ $ref == "$applied_ref" ]] && ! git -C "$dir" merge-base --is-ancestor "$head" "$target"; then
+    log "$name" "origin/$ref bukan fast-forward dari $(short "$name" "$head"); pindah dengan: akses-bogor-dev pakai $name $ref"
+    return 1
+  fi
+
+  # Berkas yang berubah sejak sinkron terakhir yang berhasil, supaya install atau migrasi yang gagal dicoba lagi.
+  changed=$(git -C "$dir" diff --name-only "$applied" "$target" 2>/dev/null || printf 'package.json\ndrizzle/\n')
+  git -C "$dir" checkout --quiet --detach "$target"
+  log "$name" "origin/$ref: $(short "$name" "$target")"
+
+  if grep -qxE 'package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml' <<<"$changed"; then
+    log "$name" "dependensi berubah: pnpm install"
+    (cd "$dir" && corepack pnpm install --frozen-lockfile --reporter=append-only)
+    restart=1
+  fi
+  if [[ $name == api ]] && grep -q '^drizzle/' <<<"$changed"; then
+    log "$name" "migrasi berubah: drizzle-kit migrate"
+    (set -a && . "$API_ENV" && set +a && cd "$dir" && corepack pnpm exec drizzle-kit migrate)
+  fi
+  [[ $ref != "$applied_ref" ]] && restart=1
+
+  echo "$target" >"$STATE/applied-$name"
+  echo "$ref" >"$STATE/applied-ref-$name"
+  if ((restart)); then
+    unit_of "$name" >>"$STATE/restart"
+    log "$name" "$(unit_of "$name") akan di-restart"
+  fi
+}
+
+cmd_sync() {
+  need_owner
+  exec 9>"$STATE/sync.lock"
+  flock -n 9 || { echo "Sinkronisasi lain sedang berjalan."; exit 0; }
+  local failed=0 name
+  for name in "${NAMES[@]}"; do
+    sync_one "$name" || failed=1
+  done
+  return $failed
+}
+
+# Dijalankan root setelah sync (ExecStopPost=+). Hanya dua unit dev yang boleh di-restart dari berkas ini.
+cmd_restart_pending() {
+  [[ -s $STATE/restart ]] || exit 0
+  local unit
+  sort -u "$STATE/restart" | while read -r unit; do
+    case "$unit" in
+      akses-bogor-dev-api.service | akses-bogor-dev-web.service) systemctl restart "$unit" && echo "restart $unit" ;;
+    esac
+  done
+  rm -f "$STATE/restart"
+}
+
+cmd_pakai() {
+  need_owner
+  local name=${1:-} ref=${2:-}
+  check_name "$name"
+  [[ -n $ref ]] || { echo "Pakai: akses-bogor-dev pakai $name <branch>" >&2; exit 2; }
+  if ! git -C "$(dir_of "$name")" ls-remote --exit-code --heads origin "$ref" >/dev/null; then
+    echo "Branch $ref tidak ada di origin $(git -C "$(dir_of "$name")" remote get-url origin)." >&2
+    exit 1
+  fi
+  if [[ $ref == main ]]; then rm -f "$STATE/ref-$name"; else echo "$ref" >"$STATE/ref-$name"; fi
+  # Pindah paksa: lewati pemeriksaan fast-forward untuk branch yang sama (mis. setelah force-push).
+  rm -f "$STATE/applied-ref-$name"
+  echo "$name sekarang mengikuti origin/$ref. Menyinkronkan..."
+  local since
+  since=$(date '+%Y-%m-%d %H:%M:%S')
+  sudo systemctl start akses-bogor-dev-sync.service || true
+  journalctl -u akses-bogor-dev-sync.service --since "$since" --no-pager -o cat
+}
+
+cmd_status() {
+  local name dir
+  for name in "${NAMES[@]}"; do
+    dir=$(dir_of "$name")
+    printf '%-4s origin/%s  %s\n' "$name" "$(ref_of "$name")" "$(short "$name" HEAD)"
+    printf '     %s: %s, %s\n' "$(unit_of "$name")" "$(systemctl is-active "$(unit_of "$name")")" "$(systemctl is-enabled "$(unit_of "$name")")"
+    [[ -z $(git -C "$dir" status --porcelain --untracked-files=no) ]] || echo "     checkout punya perubahan lokal"
+  done
+  echo "sync terakhir: $(systemctl show akses-bogor-dev-sync.service -p ExecMainExitTimestamp --value)," \
+    "hasil $(systemctl show akses-bogor-dev-sync.service -p Result --value)"
+  echo "sync berikutnya: $(systemctl show akses-bogor-dev-sync.timer -p NextElapseUSecRealtime --value)"
+}
+
+case "${1:-status}" in
+  sync) cmd_sync ;;
+  restart-pending) cmd_restart_pending ;;
+  pakai) shift; cmd_pakai "$@" ;;
+  status) cmd_status ;;
+  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
