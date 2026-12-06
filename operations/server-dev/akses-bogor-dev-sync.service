@@ -1,0 +1,20 @@
+# Menyinkronkan checkout dev AksesBogor dengan origin/main atau branch pratinjau, lalu pnpm install dan migrasi bila
+# perlu. Dijalankan akses-bogor-dev-sync.timer dan `akses-bogor-dev pakai`. Pasang ke /etc/systemd/system/.
+[Unit]
+Description=Sinkronkan server dev AksesBogor dengan origin
+Documentation=https://github.com/al-dioooo/akses-bogor-docs/blob/main/operations/server-dev.md
+After=network-online.target postgresql@17-main.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=aliceevr
+Group=aliceevr
+StateDirectory=akses-bogor-dev
+ExecStart=/usr/local/lib/akses-bogor-dev/akses-bogor-dev sync
+# Sebagai root (+), juga bila sync gagal: restart service dev yang dependensi atau branch-nya berubah.
+ExecStopPost=+/usr/local/lib/akses-bogor-dev/akses-bogor-dev restart-pending
+TimeoutStartSec=15min
+MemoryMax=3G
+CPUWeight=20
+Nice=10

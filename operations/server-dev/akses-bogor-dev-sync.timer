@@ -1,0 +1,11 @@
+# Memeriksa origin setiap 3 menit untuk server dev AksesBogor.
+[Unit]
+Description=Sinkronkan server dev AksesBogor setiap 3 menit
+
+[Timer]
+OnBootSec=2min
+OnCalendar=*:0/3
+RandomizedDelaySec=20
+
+[Install]
+WantedBy=timers.target

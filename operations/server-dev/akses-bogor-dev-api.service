@@ -1,0 +1,39 @@
+# API AksesBogor dev di Evergarden: tsx watch dari checkout yang mengikuti main. Runbook: akses-bogor-docs
+# operations/server-dev.md. Pasang ke /etc/systemd/system/.
+[Unit]
+Description=AksesBogor API dev (tsx watch)
+Documentation=https://github.com/al-dioooo/akses-bogor-docs/blob/main/operations/server-dev.md
+After=network-online.target postgresql@17-main.service
+Wants=network-online.target postgresql@17-main.service
+
+[Service]
+Type=simple
+User=aliceevr
+Group=aliceevr
+WorkingDirectory=/home/aliceevr/dev/akses-bogor/wt/dev-server-api
+# HOST=127.0.0.1 dan PORT=8090 dibaca dari sini; API hanya dibuka lewat Cloudflare Tunnel.
+EnvironmentFile=/etc/akses-bogor-dev/api.env
+# Sama dengan `pnpm dev`, tanpa --env-file=.env: environment datang dari EnvironmentFile.
+ExecStart=/home/aliceevr/dev/akses-bogor/wt/dev-server-api/node_modules/.bin/tsx watch src/server.ts
+Restart=always
+RestartSec=3
+# Foto dev di /var/lib/akses-bogor-dev/foto (PHOTO_STORAGE_DIR), bukan di bucket R2.
+StateDirectory=akses-bogor-dev
+# Evergarden dipakai bersama layanan lain dan tidak punya swap.
+MemoryHigh=512M
+MemoryMax=768M
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

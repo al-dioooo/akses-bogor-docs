@@ -1,0 +1,39 @@
+# Web AksesBogor dev di Evergarden: next dev dari checkout yang mengikuti main. Runbook: akses-bogor-docs
+# operations/server-dev.md. Pasang ke /etc/systemd/system/.
+[Unit]
+Description=AksesBogor Web dev (next dev)
+Documentation=https://github.com/al-dioooo/akses-bogor-docs/blob/main/operations/server-dev.md
+After=network-online.target akses-bogor-dev-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aliceevr
+Group=aliceevr
+WorkingDirectory=/home/aliceevr/dev/akses-bogor/wt/dev-server-web
+# PORT=8091, API_URL, SITE_URL, dan ALLOWED_DEV_ORIGINS dibaca dari sini.
+EnvironmentFile=/etc/akses-bogor-dev/web.env
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port ${PORT}
+Restart=always
+RestartSec=3
+SuccessExitStatus=143
+# next dev dengan Turbopack membesar seiring halaman yang dibuka. Evergarden tidak punya swap.
+MemoryHigh=2G
+MemoryMax=3G
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+# .next dan next-env.d.ts ditulis di checkout.
+ReadWritePaths=/home/aliceevr/dev/akses-bogor/wt/dev-server-web
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
