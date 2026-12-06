@@ -14,6 +14,7 @@ Server dev menjalankan `next dev` dan `tsx watch` dari `main` terbaru, dengan da
 | --- | --- |
 | Web | <https://akses-bogor-dev.aldio.dev> → 127.0.0.1:8091, `akses-bogor-dev-web.service` (`next dev`) |
 | API | <https://akses-bogor-api-dev.aldio.dev> → 127.0.0.1:8090, `akses-bogor-dev-api.service` (`tsx watch src/server.ts`) |
+| Valhalla | 127.0.0.1:8002, `akses-bogor-dev-valhalla.service` (kontainer `akses-bogor-valhalla:3.9.3`), ubin dari `~/dev/akses-bogor/.valhalla/aktif` |
 | Sinkronisasi | `akses-bogor-dev-sync.timer` setiap 3 menit → `akses-bogor-dev-sync.service` |
 | Checkout | `/home/aliceevr/dev/akses-bogor/wt/dev-server-web` dan `.../wt/dev-server-api`, worktree detached dari clone di `~/dev/akses-bogor`. Jangan diedit; sinkronisasi menolak checkout yang punya perubahan lokal |
 | Environment | `/etc/akses-bogor-dev/web.env` dan `/etc/akses-bogor-dev/api.env` (root:aliceevr, 0640). Salinannya di `~/credentials/akses-bogor/dev/` (0600), juga `db.env` |
@@ -28,7 +29,7 @@ Setup dev lama di port 3470 dan 8470 (tmux `akses-dev`, `~/dev/akses-bogor-dev`)
 
 ```bash
 akses-bogor-dev status                                   # branch, commit, keadaan service, sinkronisasi terakhir
-journalctl -u akses-bogor-dev-web -f                     # log web; ganti -web dengan -api atau -sync
+journalctl -u akses-bogor-dev-web -f                     # log web; ganti -web dengan -api, -valhalla, atau -sync
 sudo systemctl restart akses-bogor-dev-web               # setelah web.env diubah; -api untuk api.env
 sudo systemctl start akses-bogor-dev-sync.service        # sinkronkan sekarang tanpa menunggu timer
 ```
@@ -85,10 +86,22 @@ Seed mengisi 6 kecamatan dan 7 lokasi contoh. Basis pengetahuan Agen AI kosong s
 | Masuk dengan Google | Menyala setelah origin dev ditambahkan di Google Cloud | Client OAuth yang sama dengan produksi |
 | Agen AI dan asisten rute | Menyala, `AGENT_REQUESTS_PER_DAY=20` dan `ROUTE_ASSISTANT_QUESTIONS_PER_DAY=30` | Alamatnya publik dan setiap pertanyaan memakai saldo Claude API |
 | Foto laporan | Disk, `/var/lib/akses-bogor-dev/foto` | R2 kosong, supaya foto dev tidak pernah masuk bucket produksi. Foto yang sudah terbit tidak tampil karena `PHOTO_PUBLIC_URL` kosong |
-| Rute OpenStreetMap (Valhalla) | Mati | Valhalla hanya berjalan di produksi; kartu rute memakai rute Mapbox |
+| Rute OpenStreetMap (Valhalla) | Menyala, Valhalla dev di host ini | Valhalla produksi hanya mendengar di 127.0.0.1 di fatir-mitya. Ubin dev tidak diperbarui otomatis (bagian 6a) |
 | Petunjuk Mapbox dan Google, Apify | Mati | Setiap panggilan berbayar, dan tidak ada API key Google Maps atau token Apify untuk dev |
 | Prioritas kecamatan dari data disabilitas | Mati | Izin Diskominfo Kota Bogor belum ada |
 | Pengindeksan | Mati | `SITE_INDEXABLE` kosong dan header `X-Robots-Tag` dari Cloudflare |
+
+### 6a. Memperbarui Ubin Valhalla
+
+Ubin dibangun 2026-11-26 dari ekstrak Jawa 2026-11-25. Timer ubin mingguan tidak dipasang, karena setiap pembaruan mengunduh ekstrak Jawa 900 MB. Untuk memperbarui dengan tangan (puncak memori sekitar 1,9 GB):
+
+```bash
+cd ~/dev/akses-bogor/wt/dev-server-api
+VALHALLA_DATA_DIR=~/dev/akses-bogor/.valhalla deploy/valhalla/ubin.sh   # tambah --lokal untuk memakai ekstrak yang sudah ada
+sudo systemctl restart akses-bogor-dev-valhalla
+```
+
+API membaca ulang `jalur.json` sendiri dalam satu menit.
 
 Rahasia di `/etc/akses-bogor-dev/` (`BETTER_AUTH_SECRET`, `WEB_SERVER_SECRET`, password database) khusus dev. Jangan menyalinnya ke produksi, dan jangan menyalin rahasia produksi ke sini.
 
@@ -110,7 +123,8 @@ sudo ln -sf /usr/local/lib/akses-bogor-dev/akses-bogor-dev /usr/local/bin/akses-
 sudo install -d -m 750 -o aliceevr -g aliceevr /var/lib/akses-bogor-dev
 sudo install -m 644 operations/server-dev/akses-bogor-dev-*.service operations/server-dev/akses-bogor-dev-sync.timer /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now akses-bogor-dev-api akses-bogor-dev-web akses-bogor-dev-sync.timer
+docker build -t akses-bogor-valhalla:3.9.3 ~/dev/akses-bogor/wt/dev-server-api/deploy/valhalla
+sudo systemctl enable --now akses-bogor-dev-valhalla akses-bogor-dev-api akses-bogor-dev-web akses-bogor-dev-sync.timer
 ```
 
 Web memerlukan `ALLOWED_DEV_ORIGINS=akses-bogor-dev.aldio.dev` (akses-bogor-web#302). Tanpa itu, `next dev` menjawab 403 untuk `/_next/*` dan websocket HMR yang datang dari alamat dev.

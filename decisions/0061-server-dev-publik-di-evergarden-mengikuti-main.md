@@ -37,7 +37,8 @@ Opsi terpilih: "`next dev` dan `tsx watch` dari `main`, database dari seed, publ
 | Rahasia | `BETTER_AUTH_SECRET`, `WEB_SERVER_SECRET`, dan password database dibuat baru khusus dev, di `/etc/akses-bogor-dev/` |
 | Indeks | `SITE_INDEXABLE` kosong, jadi semua halaman `noindex` dan `robots.txt` melarang semua crawler, ditambah header `X-Robots-Tag: noindex, nofollow` dari Cloudflare |
 | Menyala | Mapbox (token yang sama dengan produksi), Resend dengan pengirim "AksesBogor Dev", Masuk dengan Google (client yang sama, origin dev ditambahkan), dan Agen AI lewat Claude API dengan batas harian kecil |
-| Mati | R2 (foto dev disimpan di disk, tidak pernah ke bucket produksi), Valhalla (hanya ada di produksi), Apify, petunjuk penyedia (berbayar), dan data disabilitas (belum ada izin Diskominfo) |
+| Rute OpenStreetMap | Valhalla dev sendiri, `akses-bogor-dev-valhalla.service` di 127.0.0.1:8002 (batas 512 MB), dari ubin di `~/dev/akses-bogor/.valhalla`. Valhalla produksi tidak dipakai: ia hanya mendengar di 127.0.0.1 di fatir-mitya, server itu kecil, dan klien Valhalla di API tidak mengirim kredensial |
+| Mati | R2 (foto dev disimpan di disk, tidak pernah ke bucket produksi), Apify, petunjuk penyedia (berbayar), dan data disabilitas (belum ada izin Diskominfo) |
 
 Cara menjalankan dan memeriksanya ada di [runbook server dev](../operations/server-dev.md).
 
@@ -48,7 +49,7 @@ Cara menjalankan dan memeriksanya ada di [runbook server dev](../operations/serv
 - Negatif: siapa pun yang tahu alamatnya bisa membuat akun, mengirim laporan dengan foto, dan memakai Agen AI. Email dan laporan penguji tersimpan di Evergarden (OCI, Batam). Kebijakan Privasi produksi tidak menyebut server dev, jadi akun di dev sebaiknya hanya untuk tim. Bila penguji di luar tim diundang, server dev perlu dicatat di [catatan kegiatan pemrosesan](../product/catatan-kegiatan-pemrosesan.md).
 - Negatif: biaya Agen AI dan email dibatasi angka harian, bukan oleh siapa yang memakai. Batasnya ada di `/etc/akses-bogor-dev/api.env`.
 - Negatif: `next dev` lebih lambat dan lebih boros memori daripada `next start`, dan perilakunya (overlay galat, tanpa cache build) tidak sama dengan produksi. Server dev bukan pengganti uji sebelum rilis.
-- Negatif: foto yang sudah terbit tidak tampil, karena tanpa R2 tidak ada `PHOTO_PUBLIC_URL`. Agen AI belum punya basis pengetahuan sampai skrip `pnpm pengetahuan:*` dijalankan di database dev.
+- Negatif: foto yang sudah terbit tidak tampil, karena tanpa R2 tidak ada `PHOTO_PUBLIC_URL`. Agen AI belum punya basis pengetahuan sampai skrip `pnpm pengetahuan:*` dijalankan di database dev. Ubin Valhalla dev tidak diperbarui otomatis, jadi rute dev bisa memakai data OpenStreetMap yang lebih lama daripada produksi.
 - Negatif: kode dari branch yang dipilih langsung jalan dengan rahasia dev. Sinkronisasi hanya mengambil dari repo tim (`origin`), bukan dari fork.
 
 ## Pro & Kontra tiap Opsi
